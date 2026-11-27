@@ -4,47 +4,200 @@
     padding: 0;
 }
 
-.game-board {
-    border-bottom: 15px solid rgb(35, 160, 35);
-    height: 500px;
-    margin: 0 auto;
+html,
+body {
+    background: #4aa8ff;
+    height: 100%;
     overflow: hidden;
-    position: relative;
-    width: 100%;
-    background: linear-gradient(#87CEEB, #E0F6FF);
 }
 
-.pipe {
-    animation: pipe-animation 1.5s infinite linear;
-    bottom: 0;
+:root {
+    --ground: 110px;
+}
+
+.game-board {
+    background: linear-gradient(#3d9bff 0%, #7cc8ff 55%, #d4f1ff 100%);
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    position: relative;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    width: 100%;
+}
+
+.game-board img {
+    pointer-events: none;
+}
+
+/* ---------- Cenário ---------- */
+
+.sun {
+    background: radial-gradient(circle, #fff7b0 0 40%, #ffd93b 41% 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 40px 15px rgba(255, 220, 80, 0.55);
+    height: 90px;
     position: absolute;
-    width: 80px;
+    right: 20%;
+    top: 50px;
+    width: 90px;
+}
+
+.clouds {
+    animation: clouds-animation 25s infinite linear;
+    position: absolute;
+    top: 30px;
+    width: 550px;
+}
+
+.clouds-2 {
+    animation-delay: -12s;
+    animation-duration: 35s;
+    opacity: 0.85;
+    top: 150px;
+    width: 340px;
+}
+
+.hills {
+    background-repeat: repeat-x;
+    bottom: calc(var(--ground) - 10px);
+    left: 0;
+    position: absolute;
+    right: 0;
+}
+
+.hills-far {
+    animation: scroll-600 40s linear infinite;
+    background-image:
+        radial-gradient(ellipse 50% 100% at 50% 100%, #7fc8a0 98%, transparent 100%);
+    background-size: 600px 280px;
+    background-position: 0 100%;
+    height: 280px;
+    opacity: 0.8;
+}
+
+.hills-near {
+    animation: scroll-460 22s linear infinite;
+    background-image:
+        radial-gradient(ellipse 22px 16px at 50% 34px, rgba(255, 255, 255, 0.18) 98%, transparent 100%),
+        radial-gradient(ellipse 45% 100% at 50% 100%, #3fa654 97%, #2f7f40 98%, transparent 100%);
+    background-size: 460px 200px;
+    background-position: 0 100%;
+    height: 200px;
+}
+
+.bushes {
+    animation: scroll-320 9s linear infinite;
+    background-image:
+        radial-gradient(ellipse 32px 26px at 60px 100%, #2fb84a 96%, #1d7a30 97%, transparent 100%),
+        radial-gradient(ellipse 42px 38px at 105px 100%, #2fb84a 96%, #1d7a30 97%, transparent 100%),
+        radial-gradient(ellipse 32px 26px at 150px 100%, #2fb84a 96%, #1d7a30 97%, transparent 100%);
+    background-position: 0 100%;
+    background-repeat: repeat-x;
+    background-size: 320px 40px;
+    bottom: calc(var(--ground) - 4px);
+    height: 40px;
+    left: 0;
+    position: absolute;
+    right: 0;
+}
+
+.stage {
+    bottom: calc(var(--ground) - 6px);
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 2;
+}
+
+.ground {
+    background-color: #b8692e;
+    background-image:
+        radial-gradient(circle at 12px 14px, #8a4a1c 3px, transparent 4px),
+        radial-gradient(circle at 40px 34px, #d98b4a 4px, transparent 5px),
+        radial-gradient(circle at 58px 12px, #8a4a1c 2px, transparent 3px),
+        linear-gradient(#7a3f15 0 6px, transparent 6px);
+    background-size: 72px 48px, 72px 48px, 72px 48px, 100% 100%;
+    /* --gx é atualizado pelo JavaScript, na mesma velocidade dos obstáculos */
+    background-position: var(--gx, 0px) 28px, var(--gx, 0px) 28px, var(--gx, 0px) 28px, 0 26px;
+    background-repeat: repeat, repeat, repeat, no-repeat;
+    bottom: 0;
+    height: var(--ground);
+    left: 0;
+    position: absolute;
+    right: 0;
+    z-index: 3;
+}
+
+.ground::before {
+    background-image:
+        radial-gradient(circle at 9px 0, #3fb544 9px, transparent 10px),
+        linear-gradient(#8ef07a 0 5px, #55cf4f 5px 14px, #3fb544 14px 100%);
+    background-size: 18px 12px, 100% 22px;
+    background-position: var(--gx, 0px) 22px, 0 0;
+    background-repeat: repeat-x, no-repeat;
+    content: '';
+    height: 34px;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+
+.game-board:not(.running) .scroll,
+.game-board.over .scroll {
+    animation-play-state: paused;
+}
+
+@keyframes scroll-600 { to { background-position-x: -600px; } }
+@keyframes scroll-460 { to { background-position-x: -460px; } }
+@keyframes scroll-320 { to { background-position-x: -320px; } }
+
+@media (max-width: 600px) {
+    :root {
+        --ground: 80px;
+    }
+
+    .clouds {
+        width: 360px;
+    }
+
+    .clouds-2 {
+        width: 220px;
+    }
+
+    .sun {
+        height: 60px;
+        width: 60px;
+    }
+}
+
+/* ---------- Obstáculos ---------- */
+/* Cada obstáculo é um cano saindo do chão: a caixa corta a imagem na altura certa */
+.obstacle {
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    position: absolute;
+    will-change: transform;
+}
+
+.obstacle img {
+    display: block;
+    width: 100%;
 }
 
 .mario {
     bottom: 0;
     position: absolute;
     width: 150px;
+    z-index: 1;
 }
 
 .jump {
     animation: jump 500ms ease-out;
-}
-
-.clouds {
-    width: 550px;
-    position: absolute;
-    animation: clouds-animation 20s infinite linear;
-}
-
-@keyframes pipe-animation {
-    from {
-        right: -80px;
-    }
-
-    to {
-        right: 100%;
-    }
 }
 
 @keyframes jump {
@@ -77,4 +230,281 @@
     to {
         right: 100%;
     }
+}
+
+.game-board img {
+    image-rendering: pixelated;
+}
+
+.screen {
+    align-items: center;
+    background: rgba(0, 0, 20, 0.35);
+    display: flex;
+    font-family: 'Press Start 2P', monospace;
+    inset: 0;
+    justify-content: center;
+    padding: 16px;
+    position: fixed;
+    z-index: 10;
+}
+
+.panel {
+    background: #1a1a40;
+    border: 4px solid #fff;
+    box-shadow:
+        0 0 0 4px #000,
+        0 10px 0 4px rgba(0, 0, 0, 0.45);
+    color: #fff;
+    max-width: 100%;
+    padding: 32px 40px;
+    text-align: center;
+}
+
+.title {
+    animation: bob 1.6s ease-in-out infinite;
+    font-size: clamp(28px, 7vw, 56px);
+    letter-spacing: 4px;
+    line-height: 1.3;
+    margin-bottom: 32px;
+}
+
+.title span {
+    display: inline-block;
+    text-shadow:
+        3px 3px 0 #000,
+        -2px -2px 0 #000,
+        2px -2px 0 #000,
+        -2px 2px 0 #000;
+}
+
+.c1 { color: #e52521; }
+.c2 { color: #fbd000; }
+.c3 { color: #43b047; }
+.c4 { color: #049cd8; }
+
+.game-over-title {
+    animation: shake 0.5s ease-in-out 2;
+    color: #e52521;
+    font-size: clamp(24px, 6vw, 44px);
+    margin-bottom: 32px;
+    text-shadow: 4px 4px 0 #000;
+}
+
+.press {
+    animation: blink 1s steps(1) infinite;
+    color: #fbd000;
+    font-size: clamp(11px, 2.5vw, 16px);
+    margin-bottom: 14px;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.hint {
+    color: #c8c8ff;
+    font-size: clamp(8px, 1.8vw, 11px);
+    line-height: 1.6;
+}
+
+/* ---------- Contador ---------- */
+
+.hud {
+    display: flex;
+    font-family: 'Press Start 2P', monospace;
+    gap: 32px;
+    left: 24px;
+    position: absolute;
+    right: 24px;
+    top: 20px;
+    z-index: 5;
+    justify-content: space-between;
+}
+
+.hud-item {
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-shadow: 3px 3px 0 #000;
+}
+
+.hud-label {
+    font-size: clamp(10px, 1.6vw, 14px);
+}
+
+.hud-value {
+    display: inline-block;
+    font-size: clamp(18px, 3vw, 28px);
+}
+
+.hud-item:last-child {
+    align-items: flex-end;
+}
+
+.best {
+    color: #fbd000;
+}
+
+.score.pop {
+    animation: pop 0.25s ease-out;
+}
+
+.final-score {
+    color: #fff;
+    font-size: clamp(12px, 2.6vw, 18px);
+    margin-bottom: 16px;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.final-score-value {
+    color: #fbd000;
+}
+
+.new-record {
+    animation: blink 0.6s steps(1) infinite;
+    color: #43b047;
+    font-size: clamp(10px, 2.2vw, 14px);
+    margin-bottom: 24px;
+    text-shadow: 2px 2px 0 #000;
+}
+
+@keyframes pop {
+    50% {
+        transform: scale(1.4);
+    }
+}
+
+/* ---------- Menu ---------- */
+
+.game-board:not(.running) .hud {
+    visibility: hidden;
+}
+
+.panel.menu {
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 40%),
+        #1a1a40;
+    outline: 4px solid #3b3b8f;
+    outline-offset: -14px;
+    padding: 40px 48px 32px;
+}
+
+.menu .title {
+    margin-bottom: 18px;
+}
+
+.menu .title span {
+    text-shadow:
+        -3px -3px 0 #000,
+        3px -3px 0 #000,
+        -3px 3px 0 #000,
+        3px 3px 0 #000,
+        6px 6px 0 #000,
+        8px 8px 0 rgba(0, 0, 0, 0.4);
+}
+
+.menu-subtitle {
+    color: #fff;
+    font-size: clamp(9px, 1.8vw, 12px);
+    line-height: 1.6;
+    margin-bottom: 24px;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.menu-best {
+    align-items: center;
+    background: #000;
+    border: 3px solid #fbd000;
+    display: inline-flex;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding: 10px 16px;
+}
+
+.menu-best-label {
+    color: #fbd000;
+    font-size: clamp(9px, 1.8vw, 12px);
+}
+
+.menu-best-value {
+    color: #fff;
+    font-size: clamp(12px, 2.4vw, 18px);
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 28px;
+    justify-content: center;
+    margin-bottom: 28px;
+}
+
+.control {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+}
+
+.key {
+    background: #e8e8f0;
+    border-radius: 3px;
+    box-shadow: 0 4px 0 #8a8aa8;
+    color: #1a1a40;
+    font-size: clamp(8px, 1.5vw, 10px);
+    padding: 7px 8px 5px;
+}
+
+.control-text {
+    color: #c8c8ff;
+    font-size: clamp(8px, 1.5vw, 10px);
+}
+
+.menu .press {
+    margin-bottom: 0;
+}
+
+.panel {
+    min-width: 0;
+    width: min(560px, 100%);
+}
+
+@media (max-width: 600px) {
+    .panel,
+    .panel.menu {
+        outline-offset: -10px;
+        padding: 28px 18px 24px;
+    }
+
+    .menu-best {
+        gap: 10px;
+        padding: 8px 12px;
+    }
+
+    .controls {
+        gap: 12px 18px;
+    }
+}
+
+.hidden {
+    display: none;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@keyframes bob {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
 }

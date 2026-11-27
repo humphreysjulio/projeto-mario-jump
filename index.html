@@ -3,15 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="./src/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./src/css/style.css?v=10">
     <title>Mario Jump</title>
 </head>
 <body>
     <div class="game-board">
+        <div class="sun"></div>
         <img src="./src/images/clouds.png" alt="nuvens" class="clouds">
-        <img src="./src/images/mario.gif" alt="mario" class="mario">
-        <img src="./src/images/pipe.png" alt="pipe" class="pipe">
+        <img src="./src/images/clouds.png" alt="" class="clouds clouds-2">
+
+        <div class="hills hills-far scroll"></div>
+        <div class="hills hills-near scroll"></div>
+        <div class="bushes scroll"></div>
+
+        <div class="stage">
+            <img src="./src/images/mario.gif" alt="mario" class="mario">
+        </div>
+
+        <div class="ground scroll"></div>
+
+        <div class="hud">
+            <div class="hud-item">
+                <span class="hud-label">PONTOS</span>
+                <span class="hud-value score">000000</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">RECORDE</span>
+                <span class="hud-value best">000000</span>
+            </div>
+        </div>
+
+        <div class="screen start-screen">
+            <div class="panel menu">
+                <h1 class="title">
+                    <span class="c1">M</span><span class="c2">A</span><span class="c3">R</span><span class="c4">I</span><span class="c1">O</span>
+                    <br>
+                    <span class="c2">J</span><span class="c3">U</span><span class="c4">M</span><span class="c1">P</span>
+                </h1>
+                <p class="menu-subtitle">Pule os canos e faça o recorde!</p>
+
+                <div class="menu-best">
+                    <span class="menu-best-label">&#9733; RECORDE</span>
+                    <span class="menu-best-value">000000</span>
+                </div>
+
+                <div class="controls">
+                    <div class="control">
+                        <span class="key">ESPAÇO</span>
+                        <span class="key">&#8593;</span>
+                        <span class="control-text">pular</span>
+                    </div>
+                    <div class="control">
+                        <span class="key">TOQUE</span>
+                        <span class="control-text">no celular</span>
+                    </div>
+                </div>
+
+                <p class="press">&#9654; APERTE QUALQUER TECLA &#9664;</p>
+            </div>
+        </div>
+
+        <div class="screen game-over-screen hidden">
+            <div class="panel">
+                <h2 class="game-over-title">GAME OVER</h2>
+                <p class="final-score">PONTOS <span class="final-score-value">0</span></p>
+                <p class="new-record hidden">&#9733; NOVO RECORDE! &#9733;</p>
+                <p class="press">&#9654; Jogar de novo</p>
+                <p class="hint">aperte qualquer tecla ou toque</p>
+            </div>
+        </div>
     </div>
 </body>
-<script src="./src/js/script.js" defer></script>
+<script src="./src/js/script.js?v=10" defer></script>
 </html>
